@@ -60,6 +60,12 @@ export default function LoginPage() {
             className="rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
           />
         </label>
+        <Link
+          href="/forgot-password"
+          className="self-end text-sm text-zinc-600 underline dark:text-zinc-400"
+        >
+          Forgot password?
+        </Link>
         {error && (
           <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
         )}
