@@ -310,6 +310,7 @@ export const GAME_ICONS: Record<string, ComponentType<IconProps>> = {
   newsvendor: NewspaperIcon,
   "newsvendor-solo": NewspaperIcon,
   forecasting: TrendChartIcon,
+  "forecast-and-reorder": TrendChartIcon,
   "fish-banks": FishBoatIcon,
   "fish-banks-solo": FishBoatIcon,
   "negotiation-game": ContractIcon,

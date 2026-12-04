@@ -30,6 +30,7 @@ model Profile {
   newsvendorSessions     NewsvendorSession[]      @relation("NewsvendorSessionInstructor")
   newsvendorParticipant  NewsvendorParticipant[]
   forecastingAttempts    ForecastingAttempt[]
+  forecastReorderSessions ForecastReorderSession[]
   soloNewsvendorAttempts SoloNewsvendorAttempt[]
   fishBanksSessions      FishBanksSession[]       @relation("FishBanksSessionInstructor")
   fishBanksParticipant   FishBanksParticipant[]
@@ -122,6 +123,21 @@ enum SessionStatus {
   PENDING
   ACTIVE
   COMPLETED
+}
+
+model ForecastReorderSession {
+  id            String   @id @default(uuid())
+  instructor    Profile  @relation(fields: [instructorId], references: [id], onDelete: Cascade)
+  instructorId  String
+  name          String
+  code          String   @unique
+  caseVersion   String
+  demand        Int[]
+  signingSecret String
+  isOpen        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  @@index([instructorId, createdAt])
 }
 
 model GameSession {
