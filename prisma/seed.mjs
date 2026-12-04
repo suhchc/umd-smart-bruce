@@ -33,6 +33,19 @@ const scm = await prisma.topic.findUniqueOrThrow({
   where: { slug: "supply-chain-management" },
 });
 
+const forecastReorder = {
+  name: "Forecast and Reorder",
+  description: "Compare two reorder points after supplier lead time increases. Play both policies and use your report for the OM 521 Canvas quiz.",
+  topicId: scm.id,
+  category: "SINGLE_PLAYER",
+};
+await prisma.game.upsert({
+  where: { slug: "forecast-and-reorder" },
+  update: forecastReorder,
+  create: { slug: "forecast-and-reorder", ...forecastReorder },
+});
+console.log("Seeded game: forecast-and-reorder");
+
 await prisma.game.upsert({
   where: { slug: "beer-game" },
   update: {
