@@ -101,7 +101,15 @@ async function exerciseBrowser(browser, baseURL, scratch) {
   }
 
     const owner = await signIn("instructor@example.test");
-    await owner.goto(instructor);
+    const course = "/courses/shipping-rehearsal-om667";
+    await owner.goto(course);
+    for (let visit = 0; visit < 8; visit++) {
+      await owner.getByRole("link", { name: "Manage Shipping Lab", exact: true }).click();
+      await heading(owner, "Manage Shipping Lab").waitFor({ state: "visible" });
+      await owner.getByRole("link", { name: "OM 667 Shipping Rehearsal", exact: true }).click();
+      await heading(owner, "OM 667 Shipping Rehearsal").waitFor({ state: "visible" });
+    }
+    await owner.getByRole("link", { name: "Manage Shipping Lab", exact: true }).click();
     await heading(owner, "Manage Shipping Lab").waitFor({ state: "visible" });
     await button(owner, "Enable lab").click();
     await button(owner, "Pause lab").waitFor({ state: "visible" });
