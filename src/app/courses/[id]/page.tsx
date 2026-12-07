@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/auth";
 import { getCourseById } from "@/lib/courses";
+import { SHIPPING_SLUG } from "@/lib/shippingProtocol";
 import { CreateTeamsForm } from "../CreateTeamsForm";
 import { RosterManager } from "../RosterManager";
 
@@ -25,6 +26,7 @@ export default async function CourseDetailPage(props: PageProps<"/courses/[id]">
   const isAdmin = profile?.role === "ADMIN";
   const isEnrolled = course.enrollments.some((e) => e.userId === profile?.id);
   const canManage = isInstructor || isAdmin;
+  const canManageShipping = isInstructor && (profile.role === "INSTRUCTOR" || isAdmin);
 
   if (!isInstructor && !isAdmin && !isEnrolled) {
     return (
@@ -115,6 +117,22 @@ export default async function CourseDetailPage(props: PageProps<"/courses/[id]">
         <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400">
           Taught by {course.instructor.name ?? course.instructor.email}.
         </p>
+      )}
+
+      {((isEnrolled && course.shippingLab) || canManageShipping) && (
+        <section className="mt-6 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+          <h2 className="font-semibold">Sustainable Shipping Lab</h2>
+          <div className="mt-2 flex flex-wrap gap-4 text-sm">
+            {isEnrolled && course.shippingLab && (
+              <Link className="underline" href={`/courses/${course.id}/${SHIPPING_SLUG}`}>
+                {course.shippingLab.paused ? "View saved Shipping Lab work" : "Open Shipping Lab"}
+              </Link>
+            )}
+            {canManageShipping && (
+              <Link className="underline" href={`/courses/${course.id}/${SHIPPING_SLUG}/instructor`}>Manage Shipping Lab</Link>
+            )}
+          </div>
+        </section>
       )}
 
       <div className="mt-6 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">

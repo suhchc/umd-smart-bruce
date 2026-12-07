@@ -33,6 +33,20 @@ const scm = await prisma.topic.findUniqueOrThrow({
   where: { slug: "supply-chain-management" },
 });
 
+const shippingLab = {
+  name: "Sustainable Shipping Lab",
+  description:
+    "Choose ocean, air, or a split shipment across three rounds. Compare cost, freight emissions, and on-time delivery.",
+  topicId: scm.id,
+  category: "SINGLE_PLAYER",
+};
+await prisma.game.upsert({
+  where: { slug: "sustainable-shipping-lab" },
+  update: shippingLab,
+  create: { slug: "sustainable-shipping-lab", ...shippingLab },
+});
+console.log("Seeded game: sustainable-shipping-lab");
+
 await prisma.game.upsert({
   where: { slug: "beer-game" },
   update: {

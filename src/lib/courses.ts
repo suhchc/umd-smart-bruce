@@ -22,6 +22,7 @@ export function getCourseById(id: string) {
     include: {
       topic: true,
       instructor: true,
+      shippingLab: { select: { paused: true } },
       enrollments: { include: { user: true }, orderBy: { createdAt: "asc" } },
       gameSessions: {
         include: { game: true, participants: true, roundStates: true },
