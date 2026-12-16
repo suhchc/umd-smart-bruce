@@ -30,7 +30,7 @@ export default async function GamePage(props: PageProps<"/games/[slug]">) {
     notFound();
   }
 
-  if (slug === SHIPPING_SLUG) return <ShippingLabLanding profileId={profile?.id} />;
+  if (slug === SHIPPING_SLUG) return <ShippingLabLanding profile={profile} />;
 
   if (
     slug === "beer-game" ||

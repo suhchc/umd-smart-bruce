@@ -1,5 +1,6 @@
 "use client";
 
+import { shippingDestination } from "@/lib/shippingEntry";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -30,7 +31,7 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/");
+    router.push(shippingDestination(new URLSearchParams(window.location.search).get("next")));
     router.refresh();
   }
 

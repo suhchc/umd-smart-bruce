@@ -211,7 +211,7 @@ try {
     const entry = await db.query('SELECT "category" FROM "Game" WHERE "slug" = $1', ["sustainable-shipping-lab"]);
     assert.equal(entry.rows[0]?.category, "SINGLE_PLAYER");
   }
-  console.log(JSON.stringify(metadata));
+  console.log("Rehearsal ready on the local computer.");
   if (nodeArgs.length) await invokeNode(nodeArgs.slice(1));
 } catch (error) {
   console.error(error);

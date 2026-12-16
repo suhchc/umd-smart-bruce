@@ -20,13 +20,26 @@ export async function shippingCommand(courseId: string, input: unknown): Promise
   }
 }
 
-export async function updateShippingLabSettings(courseId: string, data: FormData) {
+export async function updateShippingLabSettings(
+  courseId: string,
+  _previous: { message: string; ok: boolean },
+  data: FormData,
+) {
   const profile = await getCurrentProfile();
   const mode = data.get("mode");
   if (!profile || !["INSTRUCTOR", "ADMIN"].includes(profile.role) ||
-      (mode !== "pause" && mode !== "open") ||
-      !await setShippingLabPaused(courseId, profile.id, mode === "pause")) notFound();
+      (mode !== "pause" && mode !== "open")) notFound();
+
+  let saved: boolean;
+  try {
+    saved = await setShippingLabPaused(courseId, profile.id, mode === "pause");
+  } catch (error) {
+    console.error("Shipping Lab settings could not be saved", error instanceof Error ? error.name : "Unexpected error");
+    return { ok: false, message: "Bruce could not confirm the change. Reload the page to check the section status." };
+  }
+  if (!saved) notFound();
   revalidatePath(`/courses/${courseId}`);
   revalidatePath(`/courses/${courseId}/${SHIPPING_SLUG}/instructor`);
   revalidatePath(`/games/${SHIPPING_SLUG}`);
+  return { ok: true, message: mode === "pause" ? "The lab is paused." : "The lab is open for this section." };
 }
