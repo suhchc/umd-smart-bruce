@@ -8,7 +8,12 @@ import { CHOICES, expected, realized, type Choice, type Comparison, type RoundRe
 const tableCell = "border-b border-zinc-200 px-3 py-2.5 text-left dark:border-zinc-700";
 const muted = "text-sm text-zinc-600 dark:text-zinc-300";
 
-export function ShippingPlanTable({ title, values, choice }: { title: string; values: Comparison; choice?: Choice }) {
+export function ShippingPlanTable({ title, values, highlightedPlan, planLabel }: {
+  title: string;
+  values: Comparison;
+  highlightedPlan: Choice;
+  planLabel: "Committed plan" | "Plan being calculated";
+}) {
   return (
     <div role="region" aria-label={title} tabIndex={0} className="mt-4 overflow-x-auto rounded-sm focus-visible:outline-2 focus-visible:outline-blue-600">
       <table className="w-full min-w-164 text-sm tabular-nums">
@@ -23,9 +28,13 @@ export function ShippingPlanTable({ title, values, choice }: { title: string; va
         <tbody>
           {CHOICES.map((plan) => {
             const value = values[plan];
+            const highlighted = plan === highlightedPlan;
             return (
-              <tr key={plan} className={plan === choice ? "bg-blue-50 dark:bg-blue-950/40" : undefined}>
-                <th scope="row" className={tableCell}>{names[plan]}{plan === choice && <span className="block text-xs font-normal">Committed plan</span>}</th>
+              <tr key={plan} className={highlighted ? "bg-blue-50 dark:bg-blue-950/40" : undefined}>
+                <th scope="row" className={tableCell}>
+                  {names[plan]}
+                  {highlighted && <span className="block text-xs font-normal">{planLabel}</span>}
+                </th>
                 <td className={tableCell}>{money(value.shippingCost)}</td>
                 <td className={tableCell}>{money(value.holdingCost)}</td>
                 <td className={tableCell}>{money(value.lateCost)}</td>
@@ -128,8 +137,8 @@ export function ShippingComparison({ row, instructor = false }: { row: RoundResu
       )}
       <details className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-700">
         <summary className="cursor-pointer rounded-sm font-semibold focus-visible:outline-2 focus-visible:outline-blue-600">Show all three plans and cost details</summary>
-        <ShippingPlanTable title="Expected outcomes before commitment" values={forecasts} choice={row.choice} />
-        <ShippingPlanTable title="Realized outcomes under the same arrivals" values={outcomes} choice={row.choice} />
+        <ShippingPlanTable title="Expected outcomes before commitment" values={forecasts} highlightedPlan={row.choice} planLabel="Committed plan" />
+        <ShippingPlanTable title="Realized outcomes under the same arrivals" values={outcomes} highlightedPlan={row.choice} planLabel="Committed plan" />
       </details>
     </div>
   );

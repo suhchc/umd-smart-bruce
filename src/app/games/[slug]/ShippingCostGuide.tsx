@@ -55,7 +55,7 @@ export function ShippingCostGuide({ info, forecast }: { info: RoundInfo; forecas
           <p className="mt-2">Holding charges are calculated as {money(info.holdingPerDay)} × units × days early. Late charges use {money(info.latePerDay)} × units × days late. The weight for each charge is the probability of that arrival.</p>
           <p className="mt-2"><strong>{number(metrics.onTimePct)}%</strong> is the expected share of units arriving on time. The chance of the whole shipment arriving on time is <strong>{percent(fullOnTimeProbability * 100)}%</strong>. The chance that any units arrive late is <strong>{percent(risk)}%</strong>. For a split shipment, every unit arrives on time only if both modes do.</p>
         </div>
-        <ShippingPlanTable title="Expected cost breakdown and delivery" values={forecast} choice={choice} />
+        <ShippingPlanTable title="Expected cost breakdown and delivery" values={forecast} highlightedPlan={choice} planLabel="Plan being calculated" />
       </div>
     </details>
   );
