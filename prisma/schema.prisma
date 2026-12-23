@@ -35,6 +35,7 @@ model Profile {
   fishBanksParticipant   FishBanksParticipant[]
   negotiationSessions    NegotiationSession[]     @relation("NegotiationSessionInstructor")
   negotiationParticipant NegotiationParticipant[]
+  shippingLabRuns        ShippingLabRun[]
   chats                  ChatMessage[]
   maizeyConversations    MaizeyConversation[]
 }
@@ -81,6 +82,7 @@ model Course {
   newsvendorSessions  NewsvendorSession[]
   fishBanksSessions   FishBanksSession[]
   negotiationSessions NegotiationSession[]
+  shippingLab         ShippingLab?
   tutorTopics         TutorTopic[]
 }
 
@@ -93,6 +95,35 @@ model Enrollment {
   createdAt DateTime @default(now())
 
   @@unique([courseId, userId])
+}
+
+// A course enables the lab by creating this row. Pausing keeps its run history.
+model ShippingLab {
+  courseId  String   @id
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  paused    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  runs      ShippingLabRun[]
+}
+
+model ShippingLabRun {
+  courseId     String
+  lab          ShippingLab @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
+  userId       String
+  user         Profile     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName  String
+  modelVersion String
+  sessionCode  String      @unique
+  scenarioCode String
+  state        Json
+  revision     Int         @default(0)
+  completedAt  DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@id([courseId, userId])
+  @@index([userId])
 }
 
 // --- Phase 4: simulation games (Beer Game etc.) ---

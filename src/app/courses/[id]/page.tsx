@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getCurrentProfile } from "@/lib/auth";
 import { getCourseById } from "@/lib/courses";
+import { prisma } from "@/lib/prisma";
+import { shippingEntryLabel } from "@/lib/shippingEntry";
+import { SHIPPING_SLUG } from "@/lib/shippingProtocol";
 import { CreateTeamsForm } from "../CreateTeamsForm";
 import { RosterManager } from "../RosterManager";
 
@@ -25,6 +28,7 @@ export default async function CourseDetailPage(props: PageProps<"/courses/[id]">
   const isAdmin = profile?.role === "ADMIN";
   const isEnrolled = course.enrollments.some((e) => e.userId === profile?.id);
   const canManage = isInstructor || isAdmin;
+  const canManageShipping = isInstructor && (profile.role === "INSTRUCTOR" || isAdmin);
 
   if (!isInstructor && !isAdmin && !isEnrolled) {
     return (
@@ -44,6 +48,12 @@ export default async function CourseDetailPage(props: PageProps<"/courses/[id]">
       </div>
     );
   }
+
+  const shippingRun = profile && isEnrolled && course.shippingLab
+    ? await prisma.shippingLabRun.findFirst({
+      where: { courseId: id, userId: profile.id, lab: { course: { enrollments: { some: { userId: profile.id } } } } },
+      select: { completedAt: true },
+    }) : null;
 
   const teams = [
     ...course.gameSessions.map((s) => ({
@@ -87,6 +97,27 @@ export default async function CourseDetailPage(props: PageProps<"/courses/[id]">
           {course.topic.name}
         </Link>
       </p>
+
+      {((isEnrolled && course.shippingLab) || canManageShipping) && (
+        <section className="mt-5 rounded-xl border border-blue-200 border-l-4 border-l-[#ffcb05] bg-blue-50 p-5 text-[#00274c] dark:border-zinc-700 dark:border-l-[#ffcb05] dark:bg-zinc-900 dark:text-blue-100">
+          <h2 className="font-semibold">Sustainable Shipping Lab</h2>
+          <p className="mt-1 text-sm">{!course.shippingLab ? "Ready to set up for this section." :
+            course.shippingLab.paused ? "Paused. Saved decisions and completed evidence remain available." :
+            canManageShipping ? "Open for this section. Review original runs and class insights." :
+            shippingRun?.completedAt ? "Your original run is saved. Return for Appendix A or practice." :
+            "Three individual decisions · 15–20 minutes · Saved after each commitment"}</p>
+          <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold">
+            {canManageShipping && (
+              <Link className="underline underline-offset-4" href={`/courses/${course.id}/${SHIPPING_SLUG}/instructor`}>Manage Shipping Lab</Link>
+            )}
+            {isEnrolled && course.shippingLab && (
+              <Link className="underline underline-offset-4" href={`/courses/${course.id}/${SHIPPING_SLUG}`}>
+                {shippingEntryLabel(course.shippingLab.paused, shippingRun)}
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
 
       {canManage ? (
         <>

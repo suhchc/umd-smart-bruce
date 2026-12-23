@@ -16,6 +16,8 @@ import { NewsvendorSoloGame } from "./NewsvendorSoloGame";
 import { OptimalStoppingSimulator } from "./OptimalStoppingSimulator";
 import { PrisonersDilemmaSimulator } from "./PrisonersDilemmaSimulator";
 import { RandomBabiesSimulator } from "./RandomBabiesSimulator";
+import { ShippingLabLanding } from "./ShippingLabLanding";
+import { SHIPPING_SLUG } from "@/lib/shippingProtocol";
 
 export default async function GamePage(props: PageProps<"/games/[slug]">) {
   const { slug } = await props.params;
@@ -27,6 +29,8 @@ export default async function GamePage(props: PageProps<"/games/[slug]">) {
   if (!game) {
     notFound();
   }
+
+  if (slug === SHIPPING_SLUG) return <ShippingLabLanding profile={profile} />;
 
   if (
     slug === "beer-game" ||
